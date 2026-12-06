@@ -24,7 +24,7 @@ class NotifService : NotificationListenerService() {
 
         val ex = n.extras
         val title = (ex.getCharSequence(Notification.EXTRA_CONVERSATION_TITLE)
-            ?: ex.getCharSequence(Notification.EXTRA_TITLE))?.toString()?.trim().orEmpty()
+            ?: ex.getCharSequence(Notification.EXTRA_TITLE))?.toString()?.let(::clean).orEmpty()
         val now = System.currentTimeMillis()
         val style = messagingStyle(ex)
         // 진단용: 내용은 남기지 않고 구조만
@@ -36,7 +36,7 @@ class NotifService : NotificationListenerService() {
         val incoming = style.filter { it.sender != null }
         if (incoming.isNotEmpty()) {
             incoming.filter { now - it.time < FRESH_MS }.forEach {
-                Relay.handle(this, it.sender!!.ifBlank { title }, it.text, via = "알림")
+                Relay.handle(this, clean(it.sender!!).ifBlank { title }, it.text, via = "알림")
             }
             return
         }
@@ -47,6 +47,9 @@ class NotifService : NotificationListenerService() {
             ?: ex.getCharSequence(Notification.EXTRA_TEXT))?.toString()?.trim() ?: return
         Relay.handle(this, title, text, via = "알림")
     }
+
+    /** 알림 이름 앞뒤에 붙는 보이지 않는 방향 제어 문자(⁨ ⁩ 등) 제거 */
+    private fun clean(s: String) = s.replace(Regex("[\\u200E\\u200F\\u202A-\\u202E\\u2066-\\u2069]"), "").trim()
 
     @Suppress("DEPRECATION")
     private fun messagingStyle(ex: Bundle): List<Msg> {

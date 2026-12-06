@@ -74,9 +74,9 @@ class MainActivity : Activity() {
         // 준비 상태
         section("준비")
         val smsOk = hasSmsPermission()
-        root.addView(text(if (smsOk) "✓ 문자 권한 허용됨" else "✗ 문자 권한이 필요합니다", 15f))
+        root.addView(text(if (smsOk) "✓ 문자·전화 상태 권한 허용됨" else "✗ 문자·전화 상태 권한이 필요합니다", 15f))
         if (!smsOk) root.addView(button("문자 권한 허용") {
-            requestPermissions(arrayOf(Manifest.permission.RECEIVE_SMS, Manifest.permission.SEND_SMS), 1)
+            requestPermissions(arrayOf(Manifest.permission.RECEIVE_SMS, Manifest.permission.SEND_SMS, Manifest.permission.READ_PHONE_STATE), 1)
         })
         val notifOk = getSystemService(NotificationManager::class.java)
             .isNotificationListenerAccessGranted(ComponentName(this, NotifService::class.java))
@@ -231,7 +231,8 @@ class MainActivity : Activity() {
 
     private fun hasSmsPermission() =
         checkSelfPermission(Manifest.permission.RECEIVE_SMS) == PackageManager.PERMISSION_GRANTED &&
-            checkSelfPermission(Manifest.permission.SEND_SMS) == PackageManager.PERMISSION_GRANTED
+            checkSelfPermission(Manifest.permission.SEND_SMS) == PackageManager.PERMISSION_GRANTED &&
+            checkSelfPermission(Manifest.permission.READ_PHONE_STATE) == PackageManager.PERMISSION_GRANTED
 
     private fun section(title: String) {
         root.addView(text(title, 13f, bold = true, muted = true).apply { setPadding(0, dp(24), 0, dp(6)) })
